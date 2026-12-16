@@ -44,3 +44,7 @@ Apple 芯片 Mac、Go 1.26、Xcode Command Line Tools。已包含嵌入的 index
     ./wikiguard
 
 浏览器联调测试需先关闭运行中的实例并确保 8380、8381 端口空闲，安装 Chrome 和 npm ci 后运行 node smoke.cjs。测试仅使用临时目录。
+
+## 许可证
+
+WikiGuard 采用 [MIT 许可证](LICENSE)。第三方版权声明见 [NOTICE.txt](NOTICE.txt)。
