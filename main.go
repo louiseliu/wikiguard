@@ -313,10 +313,26 @@ func main() {
 	addr := flag.String("listen", "127.0.0.1:8381", "MCP listener")
 	cert := flag.String("cert", "", "TLS certificate")
 	key := flag.String("key", "", "TLS private key")
+	background := flag.Bool("background", false, "store private management key for local setup")
 	auto := flag.Bool("open", true, "open admin browser")
 	flag.Parse()
 	if !filepath.IsAbs(*dir) {
 		log.Fatal("需要绝对数据路径")
+	}
+	if flag.NArg() > 0 {
+		switch flag.Arg(0) {
+		case "admin":
+			key, e := os.ReadFile(filepath.Join(*dir, "admin.key"))
+			must(e)
+			_, _, e = adminRequest(string(key), nil)
+			must(e)
+			must(exec.Command("open", adminURL+"/#"+string(key)).Run())
+		case "pair", "check", "connect":
+			must(clientCommand(*dir, flag.Args()))
+		default:
+			log.Fatal("支持 admin、pair、connect、check")
+		}
+		return
 	}
 	s := start(*dir)
 	defer s.db.Close()
@@ -341,7 +357,11 @@ func main() {
 		log.Fatal(api.Serve(ml))
 	}()
 	url := "http://127.0.0.1:8380/#" + s.secret
-	fmt.Println("管理链接（仅限本人）", url, "\nMCP", s.addr)
+	if *background {
+		must(privateFile(filepath.Join(s.home, "admin.key"), []byte(s.secret)))
+	} else {
+		fmt.Println("管理链接（仅限本人）", url, "\nMCP", s.addr)
+	}
 	if *auto {
 		exec.Command("open", url).Run()
 	}

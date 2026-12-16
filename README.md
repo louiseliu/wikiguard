@@ -2,9 +2,41 @@
 
 为本地 Markdown 知识库提供按用户和文件夹授权的 MCP 服务。管理员通过本机 Web 后台维护用户、组和令牌，AI 客户端通过 Streamable HTTP 搜索、读取和写入授权文件。
 
-当前版本 0.1.0，在 Apple 芯片 Mac 上验证。首次从源码使用，请先按文末构建说明生成可执行文件。
+当前版本 **v0.2.0**，面向 Apple 芯片 Mac。安装包内置管理后台和 SQLite。
 
-## 第一次使用
+## 直接让 Agent 安装
+
+复制下面这句话给 WorkBuddy 或 Codex。把路径改成自己的 Wiki 目录，暂时没有目录可以去掉路径。
+
+> 请从 https://github.com/louiseliu/wikiguard 获取 v0.2.0，阅读 AGENTS.md，在当前 Mac 安装并启动 WikiGuard，设置登录自启，给你自己配置 MCP。只读共享「/Users/你的用户名/Documents/我的知识库」。请实际验证连接并报告可见共享数，不要输出令牌。
+
+如果公司已经有一台 WikiGuard 服务器，先从管理员处获得个人 MCP 配置并复制到剪贴板，再把下面的指令交给 Agent（也可先发指令，再按提示复制配置）。
+
+> 请按 https://github.com/louiseliu/wikiguard 的 AGENTS.md 接入已有 WikiGuard。只配置当前客户端，不部署本地服务。等我复制管理员提供的 JSON 后从标准输入导入，验证 MCP，不要显示凭证。
+
+### 手动运行同一套流程
+
+下载并解压 [v0.2.0 源码包](https://github.com/louiseliu/wikiguard/archive/refs/tags/v0.2.0.tar.gz)，在目录中按需执行。脚本下载 [发行版](https://github.com/louiseliu/wikiguard/releases/tag/v0.2.0) 并核对 SHA-256。
+
+| 场景 | 命令 |
+|---|---|
+| 安装服务并给 Codex 配置只读目录 | `bash install.sh setup codex "/Volumes/Data/Wiki"` |
+| 给 WorkBuddy 配置同一目录 | `bash install.sh setup workbuddy "/Volumes/Data/Wiki"` |
+| 只启动本机服务 | `bash install.sh server` |
+| 在员工 Mac 导入已有配置 | `pbpaste \| bash install.sh connect workbuddy` |
+| 验证令牌、工具和可见共享 | `bash install.sh check codex` |
+| 打开本机管理后台 | `bash install.sh admin` |
+| 停止并取消登录自启 / 恢复自启 | `bash install.sh stop` / `bash install.sh start` |
+
+两个客户端名可以互换。首次 setup 创建专用用户和令牌。没有指定目录时不增加授权，稍后可在管理后台为 WikiGuard-codex 或 WikiGuard-workbuddy 授权。已有同名配置时只做连接检查。客户端重开后可说“用 WikiGuard 的 list_spaces 列出我能访问的目录”。如检查通过但工具未出现，请参阅 [Agent 手册](AGENTS.md)。
+
+**本地文件与权限**　服务通过当前用户的 LaunchAgent 登录启动，注销后停止。程序位于 `~/Library/Application Support/WikiGuard/bin/`，管理凭据保存在同级数据目录的 `admin.key`。仅允许可信的 Mac 用户运行管理服务。客户端使用个人 Bearer 凭证，保存在当前用户可读写的配置文件中。合并前保留带时间戳的备份，备份也可能含敏感信息。勿把配置文件、备份或数据目录加入共享。停服不删除配置和数据。移除接入时请先在后台撤销令牌，再从客户端删除对应条目。
+
+- [Codex](https://developers.openai.com/codex/mcp/) 使用 `$CODEX_HOME/config.toml`，默认 `~/.codex/config.toml`。
+- [WorkBuddy](https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/MCP-Guide) 使用用户级 `~/.workbuddy/mcp.json`。版本或组织策略可能改变生效位置。
+- 仅本机模式自动部署。企业局域网 HTTPS 仍需管理员配置，下文的前台模式与登录自启模式二选一。员工使用已有 HTTPS 服务时只运行 connect。
+
+## 手动前台运行与管理后台
 
 1. 在 Apple 芯片 Mac 上双击编译得到的 wikiguard。终端显示本次管理链接，默认浏览器自动打开后台。保留终端，按 Control+C 停止。关闭浏览器后可从终端重新打开完整链接。重启会重置管理密钥。请勿分享链接或终端截图。本地构建未做 Apple 公证。
 2. 在“共享目录”点“添加目录”。在访达选中专用 Wiki 文件夹，按 Option+Command+C，粘贴绝对路径。建议先用非敏感的独立测试目录。根目录默认没有任何授权，已存在的子目录默认继承。新建子目录会直接写入磁盘。取消共享清除该树的权限配置，保留磁盘文件。

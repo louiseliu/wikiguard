@@ -319,7 +319,7 @@ func (s *Service) user(hash string) string {
 	return ""
 }
 func (s *Service) handler() http.Handler {
-	server := mcp.NewServer(&mcp.Implementation{Name: "WikiGuard", Version: "0.1.0"}, nil)
+	server := mcp.NewServer(&mcp.Implementation{Name: "WikiGuard", Version: "0.2.0"}, nil)
 	for op, desc := range map[string]string{"list_spaces": "列出可访问共享名", "list_directory": "列出 path 下的授权目录和文本文件", "search": "按 path 和 keyword 搜索文件名和正文，返回路径", "read_file": "读取 path 指定的 UTF-8 文本", "get_file_info": "获取 path 的大小和权限", "write_file": "用 path 和 content 新建文本；仅明确指定 overwrite=true 时覆盖已有文件"} {
 		mcp.AddTool(server, &mcp.Tool{Name: op, Description: desc}, func(ctx context.Context, _ *mcp.CallToolRequest, a Input) (*mcp.CallToolResult, any, error) {
 			s.Lock()
