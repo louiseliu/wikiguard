@@ -358,6 +358,9 @@ func (s *Service) handler() http.Handler {
 		hash := digest(token)
 		s.Lock()
 		valid := ok && s.user(hash) != ""
+		if valid {
+			w.Header().Set("X-WikiGuard-Revision", fmt.Sprint(s.Rev))
+		}
 		s.Unlock()
 		if !valid {
 			http.Error(w, "Unauthorized", 401)

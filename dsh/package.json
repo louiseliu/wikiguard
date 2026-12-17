@@ -1,0 +1,14 @@
+{
+  "name": "wikiguard-dsh",
+  "version": "0.1.3",
+  "description": "飞书群按发送人隔离的 WikiGuard 只读问答",
+  "type": "module",
+  "main": "./index.js",
+  "files": ["index.js", "chat.js", "cordis.patch.yml"],
+  "scripts": { "test": "node --test test.mjs" },
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "compatibility": { "dsh": "0.3.0-rc.2", "profiles": ["web"] }
+  },
+  "license": "MIT"
+}

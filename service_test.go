@@ -63,6 +63,9 @@ func TestPermissions(t *testing.T) {
 			t.Fatal(e)
 		}
 		defer res.Body.Close()
+		if status == 200 && res.Header.Get("X-WikiGuard-Revision") != fmt.Sprint(s.Rev) {
+			t.Fatal("missing or stale permissions revision")
+		}
 		buf, _ := io.ReadAll(res.Body)
 		v := string(buf)
 		if res.StatusCode != status || status == 200 && (!strings.Contains(v, "result") || strings.Contains(v, `"isError":true`) != deny) {
